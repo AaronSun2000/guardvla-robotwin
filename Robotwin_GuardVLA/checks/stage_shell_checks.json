@@ -1,0 +1,27 @@
+{
+  "stage1_train_models.sh": {
+    "syntax": "passed",
+    "help_without_environment": "passed"
+  },
+  "stage2_train_trigger.sh": {
+    "syntax": "passed",
+    "help_without_environment": "passed"
+  },
+  "stage3_evaluate.sh": {
+    "syntax": "passed",
+    "help_without_environment": "passed"
+  },
+  "stage_common.sh": {
+    "syntax": "passed"
+  },
+  "three_stage_dispatch": "passed; mock backend only, no GPU or simulator",
+  "paths_containing_spaces": "passed",
+  "existing_output_rejection": "passed",
+  "stage1_stops_on_error": "passed",
+  "stage2_requires_checkpoints": "passed",
+  "stage3_reuses_scenes": "passed",
+  "stage3_does_not_aggregate_failed_jobs": "passed",
+  "table_only_without_models_or_simulator": "passed",
+  "single_group_alias": "passed",
+  "incomplete_scene_directory_rejected": "passed"
+}

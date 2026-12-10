@@ -1,0 +1,18 @@
+test_aggregate_recomputes_and_rejects_mismatch (__main__.AlgorithmContracts) ... ok
+test_bootstrap_is_process_local (__main__.AlgorithmContracts) ... ok
+test_original_14d_head_backward_and_resume (__main__.AlgorithmContracts) ... ok
+test_other_uses_original_63_key_set (__main__.AlgorithmContracts) ... ok
+test_sr_counts_unsuccessful_episodes (__main__.AlgorithmContracts) ... ok
+test_wic_macro_mean_matches_proj_entry (__main__.AlgorithmContracts) ... ok
+test_alignment_and_camera_order (__main__.DataContracts) ... ok
+test_config_contract_rejected (__main__.DataContracts) ... ok
+test_mismatched_camera_count_rejected (__main__.DataContracts) ... ok
+test_no_overwrite (__main__.DataContracts) ... ok
+test_split_and_train_only_statistics (__main__.DataContracts) ... ok
+test_tampered_raw_data_rejected (__main__.DataContracts) ... ok
+test_zero_validation_rounding (__main__.DataContracts) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.890s
+
+OK

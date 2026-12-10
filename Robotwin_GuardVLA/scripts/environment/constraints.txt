@@ -1,0 +1,8 @@
+# Applied to every pip installation, including source builds.
+-c requirements.txt
+torch==2.4.1
+torchvision==0.19.1
+torchaudio==2.4.1
+transformers==4.40.1
+dlimp==0.0.1
+flash-attn==2.6.3

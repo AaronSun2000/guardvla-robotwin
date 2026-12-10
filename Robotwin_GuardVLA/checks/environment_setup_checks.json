@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-08",
+  "installation_strategy": "fresh conda create; no environment cloning",
+  "local_host": "macOS; no Linux/CUDA installation performed",
+  "local_tests": {
+    "shell_syntax": "passed",
+    "python_syntax": "passed",
+    "mock_and_path_guard_tests": 13,
+    "test_result": "passed",
+    "negative_verifier_test": "wrong Python fails core and leaves CUDA/NCCL/SAPIEN pending",
+    "linux_python310_dependency_metadata_resolution": {
+      "status": "passed",
+      "packages": 237,
+      "excludes_actual_CUDA_extension_builds": true
+    },
+    "official_patch_linux_wheels": "two matching source and output hashes verified"
+  },
+  "original_integrity": {
+    "snapshot_entries": 339,
+    "checked_original_files": 335,
+    "excluded_finder_metadata": [
+      ".DS_Store",
+      "prismatic/models/backbones/.DS_Store",
+      "experiments/.DS_Store",
+      "experiments/robot/.DS_Store"
+    ],
+    "missing": [],
+    "changed": [],
+    "passed": true
+  },
+  "prior_delivery_integrity": [
+    {
+      "name": "MANIFEST.sha256",
+      "verified_files": 129,
+      "changed": []
+    },
+    {
+      "name": "MANIFEST_STAGES.sha256",
+      "verified_files": 137,
+      "changed": []
+    }
+  ],
+  "server_checks": {
+    "conda_solver_and_install": "pending",
+    "CUDA_extension_builds": "pending",
+    "full_fork_imports": "pending",
+    "eight_A100_80GB_CUDA": "pending",
+    "NCCL_eight_GPUs": "pending",
+    "SAPIEN_ray_tracing": "pending",
+    "real_OpenVLA_and_StegStamp": "pending",
+    "RoboTwin_task_assets_and_rollout": "pending"
+  }
+}

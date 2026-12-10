@@ -1,0 +1,7 @@
+{
+  "robotwin": {"url": "https://github.com/RoboTwin-Platform/RoboTwin.git", "commit": "44a3ff4a88b04315fd273cac5295ba76d0b48a68"},
+  "transformers": {"url": "https://github.com/moojink/transformers-openvla-oft.git", "commit": "bc339d9ad707454c0c115970db43c260067c61ab"},
+  "dlimp": {"url": "https://github.com/moojink/dlimp_openvla.git", "commit": "040105d256bd28866cc6620621a3d5f7b6b91b46"},
+  "nvidia-curobo": {"url": "https://github.com/NVlabs/curobo.git", "commit": "2fbffc35225398cf9d5f382804faa9de2608753b", "tag": "v0.7.6"},
+  "pytorch3d": {"url": "https://github.com/facebookresearch/pytorch3d.git", "commit": "33824be3cbc87a7dd1db0f6a9a9de9ac81b2d0ba", "tag": "v0.7.9"}
+}

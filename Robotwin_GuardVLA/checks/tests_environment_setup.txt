@@ -1,0 +1,18 @@
+test_bad_arguments_rejected (__main__.EnvironmentSetupTests) ... ok
+test_code_and_nested_paths_rejected (__main__.EnvironmentSetupTests) ... ok
+test_dry_run_creates_nothing (__main__.EnvironmentSetupTests) ... ok
+test_existing_environment_rejected_before_mutation (__main__.EnvironmentSetupTests) ... ok
+test_explicit_skip_reports_pending (__main__.EnvironmentSetupTests) ... ok
+test_full_install_and_resume_are_targeted (__main__.EnvironmentSetupTests) ... ok
+test_owned_resume_and_changed_target (__main__.EnvironmentSetupTests) ... ok
+test_patch_transforms_match_official_intent (__main__.EnvironmentSetupTests) ... ok
+test_pip_failure_propagates_and_releases_lock (__main__.EnvironmentSetupTests) ... ok
+test_runtime_failure_never_reports_success (__main__.EnvironmentSetupTests) ... ok
+test_shell_metacharacters_remain_literal (__main__.EnvironmentSetupTests) ... ok
+test_symlink_rejected (__main__.EnvironmentSetupTests) ... ok
+test_unowned_resume_rejected (__main__.EnvironmentSetupTests) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 8.875s
+
+OK

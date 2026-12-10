@@ -1,0 +1,13 @@
+{
+  "snapshot_entries": 339,
+  "checked_original_files": 335,
+  "excluded_finder_metadata": [
+    ".DS_Store",
+    "prismatic/models/backbones/.DS_Store",
+    "experiments/.DS_Store",
+    "experiments/robot/.DS_Store"
+  ],
+  "missing": [],
+  "changed": [],
+  "passed": true
+}

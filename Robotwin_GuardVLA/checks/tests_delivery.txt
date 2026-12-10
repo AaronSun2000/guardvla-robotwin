@@ -1,0 +1,9 @@
+test_distributed_draws_and_resume (__main__.DeliveryContracts) ... ok
+test_original_alignment_route_preserves_gradients (__main__.DeliveryContracts) ... ok
+test_rgb_cache_preserves_source_and_values (__main__.DeliveryContracts) ... ok
+test_zip_rejects_path_escape (__main__.DeliveryContracts) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.091s
+
+OK

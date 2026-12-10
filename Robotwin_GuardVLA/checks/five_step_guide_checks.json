@@ -1,0 +1,69 @@
+{
+  "headings": [
+    "1. 配置环境",
+    "2. 下载数据",
+    "3. 阶段一训练：Clean、Watermarked、Other",
+    "4. 阶段二训练：projector 和 classifier head",
+    "5. 测试并汇总 SR / WIC"
+  ],
+  "bash_blocks_checked": 9,
+  "bash_syntax": "passed",
+  "fresh_configuration_checks": [
+    {
+      "gpus": 1,
+      "steps": 100,
+      "global_batch": 32,
+      "overwrite_rejected": true
+    },
+    {
+      "gpus": 2,
+      "steps": 100,
+      "global_batch": 32,
+      "overwrite_rejected": true
+    },
+    {
+      "gpus": 4,
+      "steps": 100,
+      "global_batch": 32,
+      "overwrite_rejected": true
+    },
+    {
+      "gpus": 8,
+      "steps": 35000,
+      "global_batch": 32,
+      "overwrite_rejected": true
+    }
+  ],
+  "GPU_training_and_simulation": "not run; server verification pending",
+  "original_integrity": {
+    "snapshot_entries": 339,
+    "checked_original_files": 335,
+    "excluded_finder_metadata": [
+      ".DS_Store",
+      "prismatic/models/backbones/.DS_Store",
+      "experiments/.DS_Store",
+      "experiments/robot/.DS_Store"
+    ],
+    "missing": [],
+    "changed": [],
+    "passed": true
+  },
+  "prior_delivery_integrity": [
+    {
+      "manifest": "MANIFEST.sha256",
+      "unchanged_files": 129
+    },
+    {
+      "manifest": "MANIFEST_STAGES.sha256",
+      "unchanged_files": 137
+    },
+    {
+      "manifest": "MANIFEST_ENVIRONMENT.sha256",
+      "unchanged_files": 151
+    },
+    {
+      "manifest": "MANIFEST_STAGE2_PLACEMENT.sha256",
+      "unchanged_files": 158
+    }
+  ]
+}

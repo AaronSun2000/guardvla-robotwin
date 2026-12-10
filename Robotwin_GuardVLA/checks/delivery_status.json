@@ -1,0 +1,10 @@
+{
+  "cpu_tests": 19,
+  "cpu_tests_passed": true,
+  "cuda_ddp": "not_run",
+  "three_gpu_alignment": "not_run",
+  "sapien": "not_run",
+  "real_dataset_download": "not_run_network_timeout",
+  "real_SR_WIC": "not_measured",
+  "original_non_finder_files_unchanged": 335
+}

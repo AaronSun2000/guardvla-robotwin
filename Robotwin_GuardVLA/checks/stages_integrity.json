@@ -1,0 +1,18 @@
+{
+  "existing_delivery_files_unchanged": 129,
+  "original_project_integrity": {
+    "snapshot_entries": 339,
+    "checked_original_files": 335,
+    "excluded_finder_metadata": [
+      ".DS_Store",
+      "prismatic/models/backbones/.DS_Store",
+      "experiments/.DS_Store",
+      "experiments/robot/.DS_Store"
+    ],
+    "missing": [],
+    "changed": [],
+    "passed": true
+  },
+  "scope": "Only new stage scripts, stage guide and validation files; no model or algorithm changes",
+  "GPU_execution": "not_run"
+}

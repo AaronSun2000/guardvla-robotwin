@@ -1,0 +1,15 @@
+test_insufficient_devices_and_invalid_mode_fail (__main__.PlacementContracts) ... ok
+test_single_and_three_gpu_maps (__main__.PlacementContracts) ... ok
+test_single_device_route_matches_direct_shared_model (__main__.PlacementContracts) ... ok
+test_single_vs_three_gpu_loss_and_gradients (__main__.PlacementContracts) ... skipped 'Requires three real CUDA GPUs'
+test_training_and_export_ast_unchanged (__main__.PlacementContracts) ... ok
+test_custom_physical_gpu_and_new_output (__main__.ShellContracts) ... ok
+test_default_single_and_explicit_multi (__main__.ShellContracts) ... ok
+test_existing_output_not_overwritten (__main__.ShellContracts) ... ok
+test_invalid_masks_and_arguments_fail_before_launch (__main__.ShellContracts) ... ok
+test_training_failure_propagates (__main__.ShellContracts) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.373s
+
+OK (skipped=1)

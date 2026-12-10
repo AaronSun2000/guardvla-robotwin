@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-08",
+  "change_scope": "additive stage-2 single/multi GPU entry points only",
+  "placement": {
+    "single": {
+      "Watermarked": 0,
+      "Clean": 0,
+      "Other": 0
+    },
+    "multi": {
+      "Watermarked": 0,
+      "Clean": 1,
+      "Other": 2
+    }
+  },
+  "validation": {
+    "tests_run": 10,
+    "passed": 9,
+    "skipped": 1,
+    "failed": 0,
+    "skipped_reason": "Three real CUDA GPUs unavailable locally",
+    "training_and_export_AST_matches_original": true,
+    "CPU_toy_shared_projector_classifier_loss_and_gradients": "passed",
+    "shell_preflight_and_error_propagation": "passed",
+    "shell_syntax_and_CLI_help": "passed"
+  },
+  "pending": [
+    "real 7B single-GPU peak memory and backward",
+    "real three-GPU comparison",
+    "checkpoint end-to-end evaluation"
+  ],
+  "original_integrity": {
+    "snapshot_entries": 339,
+    "checked_original_files": 335,
+    "excluded_finder_metadata": [
+      ".DS_Store",
+      "prismatic/models/backbones/.DS_Store",
+      "experiments/.DS_Store",
+      "experiments/robot/.DS_Store"
+    ],
+    "missing": [],
+    "changed": [],
+    "passed": true
+  },
+  "previous_package_integrity": [
+    {
+      "manifest": "MANIFEST.sha256",
+      "unchanged_files": 129
+    },
+    {
+      "manifest": "MANIFEST_STAGES.sha256",
+      "unchanged_files": 137
+    },
+    {
+      "manifest": "MANIFEST_ENVIRONMENT.sha256",
+      "unchanged_files": 151
+    }
+  ]
+}
