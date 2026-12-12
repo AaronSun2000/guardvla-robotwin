@@ -123,7 +123,8 @@ def train(c, manifest, group, output, resume=None):
             torch.cuda.synchronize(); elapsed=time.perf_counter()-started
             mean=torch.tensor(total,device=device); dist.all_reduce(mean); mean/=world
             row=dict(step=step,loss=mean.item(),seconds=elapsed,data_wait_seconds=data_seconds,
-                     effective_batch_size=meta['effective_batch_size'],lr=scheduler.get_last_lr()[0],
+                     data_workers=kwargs['num_workers'], effective_batch_size=meta['effective_batch_size'],
+                     lr=scheduler.get_last_lr()[0],
                      peak_cuda_bytes=torch.cuda.max_memory_allocated())
             log.write(json.dumps(row)+'\n')
             if rank==0: print(json.dumps(row),flush=True)
@@ -148,7 +149,14 @@ def main():
     for name in ('config','manifest','output'):p.add_argument('--'+name,required=True)
     p.add_argument('--group',choices=['Clean','Watermarked','Other'],required=True)
     p.add_argument('--resume')
-    a=p.parse_args();train(config(a.config),a.manifest,a.group,a.output,a.resume)
+    p.add_argument('--data-workers', type=int, help='Override the number of CPU data workers (0 uses the training process)')
+    args = p.parse_args()
+    if args.data_workers is not None and args.data_workers < 0:
+        p.error('--data-workers must be non-negative')
+    c = config(args.config)
+    if args.data_workers is not None:
+        c['data_workers'] = args.data_workers
+    train(c, args.manifest, args.group, args.output, args.resume)
 
 
 if __name__=='__main__':main()
