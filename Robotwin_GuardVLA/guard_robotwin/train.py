@@ -20,17 +20,20 @@ def train(c, manifest, group, output, resume=None):
     import torch.distributed as dist
     from torch import nn
     from torch.nn.parallel import DistributedDataParallel as DDP
-    from peft import LoraConfig, PeftModel, get_peft_model
-    from prismatic.training.train_utils import get_current_action_mask, get_next_actions_mask
-    from .model import load_base, new_heads
-    from .data import RawDataset
-    from .input_pipeline import Batches, Collate, LazyTransform, worker_init
     world, rank, local = (int(os.environ.get(k, d)) for k, d in [('WORLD_SIZE','1'),('RANK','0'),('LOCAL_RANK','0')])
     if world != c['world_size']:
         raise ValueError('Launch with torchrun and the configured world_size')
     torch.cuda.set_device(local)
     device = torch.device('cuda', local)
     dist.init_process_group('nccl')
+
+    # Import Prismatic after NCCL is initialized. Its logger constructs an
+    # Accelerate PartialState at import time and reuses the existing group.
+    from peft import LoraConfig, PeftModel, get_peft_model
+    from prismatic.training.train_utils import get_current_action_mask, get_next_actions_mask
+    from .model import load_base, new_heads
+    from .data import RawDataset
+    from .input_pipeline import Batches, Collate, LazyTransform, worker_init
     output = Path(output).resolve()
     if rank == 0:
         output.mkdir(parents=True, exist_ok=False)

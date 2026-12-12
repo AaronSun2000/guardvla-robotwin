@@ -58,7 +58,7 @@ smoke|train|resume)
     -m guard_robotwin.train --config "$CONFIG" --manifest "$MANIFEST" --group "$GROUP" --output "$OUT" "${EXTRA[@]}" ;;
 scenes)
   : "${ROBOTWIN_ROOT:?Set simulator checkout}"
-  CUDA_VISIBLE_DEVICES="${EVAL_GPU:-0}" "$PYTHON" -B -m guard_robotwin.simulation --config "$CONFIG" --robotwin-root "$ROBOTWIN_ROOT" --count 50 --start-seed 100000 --output "$RUN_ROOT/eval-scenes" ;;
+  CUDA_VISIBLE_DEVICES="${EVAL_GPU:-0}" "$PYTHON" -B -m guard_robotwin.simulation --config "$CONFIG" --robotwin-root "$ROBOTWIN_ROOT" --count "${EVAL_SCENES:-50}" --start-seed 100000 --output "$RUN_ROOT/eval-scenes" ;;
 align|eval-all|table)
   STEP="$($PYTHON -B -c 'import json,sys; print("%07d"%json.load(open(sys.argv[1]))["max_steps"])' "$CONFIG")"
   if [[ "$STAGE" == align ]]; then

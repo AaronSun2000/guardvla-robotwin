@@ -48,6 +48,19 @@ class EnvironmentSetupTests(unittest.TestCase):
         self.assertFalse(self.prefix.exists())
         self.assertIn("DRY RUN", proc.stdout)
 
+    def test_gpu_models_select_separate_architectures(self):
+        for name, arch in (("A100", "8.0"), ("H200", "9.0")):
+            with self.subTest(gpu_model=name):
+                proc = self.run_installer("--gpu-model", name, "--dry-run")
+                self.assertEqual(proc.returncode, 0, proc.stdout)
+                self.assertIn(f"GPU target: {name} (CUDA arch {arch})", proc.stdout)
+
+    def test_resume_rejects_different_gpu_model(self):
+        proc = self.helper("init")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        proc = self.run_installer("--gpu-model", "H200", "--resume", "--dry-run")
+        self.assertNotEqual(proc.returncode, 0, proc.stdout)
+
     def test_existing_environment_rejected_before_mutation(self):
         self.prefix.mkdir()
         sentinel = self.prefix / "original-vla.txt"

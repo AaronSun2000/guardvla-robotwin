@@ -1,4 +1,5 @@
 """Spawn-safe CPU workers; sampling and image randomness are resume-stable."""
+import os
 import random
 
 
@@ -23,6 +24,10 @@ class LazyTransform:
 
 
 def worker_init(_):
+    # DataLoader subprocesses must stay outside the parent torchrun group.
+    for variable in ("RANK", "WORLD_SIZE", "LOCAL_RANK", "LOCAL_WORLD_SIZE"):
+        os.environ.pop(variable, None)
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
     import torch
     torch.set_num_threads(1)
     # Workers never initialize CUDA, including TensorFlow's GPU allocator.

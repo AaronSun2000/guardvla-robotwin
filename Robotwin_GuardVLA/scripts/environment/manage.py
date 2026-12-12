@@ -13,6 +13,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 SOURCES = json.loads((HERE / "sources.json").read_text())
 OWNER = "guardvla-robotwin-fresh-environment-v1"
+GPU_ARCHES = {"A100": "8.0", "H200": "9.0"}
 
 
 def digest(data):
@@ -43,7 +44,8 @@ def validate_paths(args):
             raise ValueError("Installation paths must be outside the delivered code and cannot contain it")
     if under(prefix, work) or under(work, prefix):
         raise ValueError("Environment and work directories must be separate, non-nested paths")
-    owner = {"owner": OWNER, "prefix": str(prefix), "work_dir": str(work), "recipe_sha256": recipe_digest()}
+    owner = {"owner": OWNER, "prefix": str(prefix), "work_dir": str(work), "recipe_sha256": recipe_digest(),
+             "gpu_model": args.gpu_model}
     if args.resume:
         marker = work / "setup-owner.json"
         if not marker.is_file() or json.loads(marker.read_text()) != owner:
@@ -160,7 +162,7 @@ def activation(args):
              f"export TORCH_EXTENSIONS_DIR={q(str(work / 'cache/torch_extensions'))}",
              "export USE_TF=0 USE_FLAX=0 TOKENIZERS_PARALLELISM=false",
              "export OMP_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1 TF_CPP_MIN_LOG_LEVEL=2",
-             "export TORCH_CUDA_ARCH_LIST=8.0", ""]
+             f"export TORCH_CUDA_ARCH_LIST={GPU_ARCHES[args.gpu_model]}", ""]
     (work / "activate.sh").write_text("\n".join(lines))
     (work / "source-pins.json").write_text(json.dumps(SOURCES, indent=2) + "\n")
 
@@ -174,6 +176,7 @@ def main():
         p.add_argument("--work-dir", required=True)
         p.add_argument("--package-root", required=True)
         p.add_argument("--resume", type=int, choices=(0, 1), default=0)
+        p.add_argument("--gpu-model", choices=GPU_ARCHES, default="A100")
     p = sub.add_parser("assert-prefix")
     p.add_argument("--prefix", required=True)
     p = sub.add_parser("patch")
@@ -184,6 +187,7 @@ def main():
     p = sub.add_parser("activation")
     for flag in ("prefix", "work-dir", "package-root", "conda-exe"):
         p.add_argument("--" + flag, required=True)
+    p.add_argument("--gpu-model", choices=GPU_ARCHES, default="A100")
     p = sub.add_parser("urls")
     p.add_argument("names", nargs="+", choices=list(SOURCES))
     args = parser.parse_args()
@@ -191,6 +195,7 @@ def main():
         prefix, work, owner = validate_paths(args)
         if args.command == "paths":
             print(f"ENV_PREFIX={shlex.quote(str(prefix))}\nWORK_DIR={shlex.quote(str(work))}")
+            print(f"TORCH_CUDA_ARCH_LIST={GPU_ARCHES[args.gpu_model]}")
         elif not args.resume:
             work.mkdir(parents=True, exist_ok=False)
             prefix.parent.mkdir(parents=True, exist_ok=True)

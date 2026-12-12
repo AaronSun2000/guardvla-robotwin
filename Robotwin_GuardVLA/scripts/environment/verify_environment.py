@@ -88,22 +88,35 @@ def core():
                       "bch_packet_bits": 100, "numpy": np.__version__}, indent=2))
 
 
-def cuda(expected):
-    import torch
+GPU_TARGETS = {"A100": ((8, 0), 70), "H200": ((9, 0), 130)}
+
+
+def cuda_devices(torch, expected, gpu_model):
     require(torch.version.cuda == "12.1", f"Expected cu121 torch, got {torch.version.cuda}")
     require(torch.cuda.is_available(), "CUDA unavailable: check NVIDIA driver/container GPU access")
     require(torch.cuda.device_count() == expected, f"Expected {expected} visible GPUs, found {torch.cuda.device_count()}; check CUDA_VISIBLE_DEVICES")
+    architecture, min_memory_gib = GPU_TARGETS[gpu_model]
     devices = []
     for index in range(expected):
         prop = torch.cuda.get_device_properties(index)
-        require("A100" in prop.name and (prop.major, prop.minor) == (8, 0), f"Expected A100 sm_80: {prop.name}")
-        require(prop.total_memory >= 70 * 1024**3, f"Expected A100 80GB; found {prop.total_memory / 1024**3:.1f} GiB or a MIG slice")
+        require(gpu_model in prop.name and (prop.major, prop.minor) == architecture,
+                f"Expected {gpu_model} sm_{architecture[0]}{architecture[1]}: {prop.name}")
+        memory_gib = prop.total_memory / 1024**3
+        require(memory_gib >= min_memory_gib,
+                f"Expected a full {gpu_model} (at least {min_memory_gib} GiB); found {memory_gib:.1f} GiB")
         with torch.cuda.device(index):
             a = torch.randn(64, 64, device=f"cuda:{index}", dtype=torch.bfloat16, requires_grad=True)
             (a @ a.T).float().square().mean().backward()
             require(torch.isfinite(a.grad).all().item(), f"Non-finite CUDA gradient on GPU {index}")
             torch.cuda.synchronize(index)
         devices.append({"index": index, "name": prop.name, "memory_gib": prop.total_memory / 1024**3})
+    return devices
+
+
+def cuda(expected, gpu_model="A100"):
+    import torch
+
+    devices = cuda_devices(torch, expected, gpu_model)
     from flash_attn import flash_attn_func
     q = torch.randn(1, 16, 4, 32, device="cuda:0", dtype=torch.bfloat16, requires_grad=True)
     out = flash_attn_func(q, q, q, causal=False)
@@ -175,24 +188,25 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--worker", choices=("core", "cuda", "nccl", "sapien"))
     p.add_argument("--expected-gpus", type=int, default=8)
+    p.add_argument("--gpu-model", choices=GPU_TARGETS, default="A100")
     p.add_argument("--skip-runtime-checks", action="store_true")
     p.add_argument("--output", type=Path)
     args = p.parse_args()
     require(args.expected_gpus > 0, "--expected-gpus must be positive")
     if args.worker:
-        {"core": core, "cuda": lambda: cuda(args.expected_gpus), "nccl": nccl, "sapien": sapien_render}[args.worker]()
+        {"core": core, "cuda": lambda: cuda(args.expected_gpus, args.gpu_model), "nccl": nccl, "sapien": sapien_render}[args.worker]()
         return
     p.error("--output is required") if args.output is None else None
     require(not args.output.exists(), "Refuse to overwrite an existing verification report")
     report = {"created_utc": datetime.now(timezone.utc).isoformat(), "python": sys.executable,
-              "expected_gpus": args.expected_gpus, "checks": {},
+              "expected_gpus": args.expected_gpus, "gpu_model": args.gpu_model, "checks": {},
               "real_checkpoint_forward_backward": "pending", "robotwin_task_with_assets": "pending"}
     for section in ("core", "cuda", "nccl", "sapien"):
         if args.skip_runtime_checks and section != "core":
             report["checks"][section] = {"status": "pending", "reason": "explicit --skip-runtime-checks"}
             continue
         command = [sys.executable, "-I", str(Path(__file__).resolve()), "--worker", section,
-                   "--expected-gpus", str(args.expected_gpus)]
+                   "--expected-gpus", str(args.expected_gpus), "--gpu-model", args.gpu_model]
         if section == "nccl":
             command = [sys.executable, "-I", "-m", "torch.distributed.run", "--standalone", "--nnodes=1",
                        f"--nproc-per-node={args.expected_gpus}", *command[2:]]

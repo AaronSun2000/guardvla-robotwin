@@ -146,8 +146,15 @@ class RawDataset:
     def __len__(self):
         return self.ends[-1]
 
+    def __getstate__(self):
+        state = self.__dict__.copy()
+        state["decode"] = None
+        return state
+
     def raw(self, index):
         import h5py
+        if self.decode is None:
+            self.decode = decoder(self.c)
         if not 0 <= index < len(self):
             raise IndexError(index)
         ep = bisect.bisect_right(self.ends, index)

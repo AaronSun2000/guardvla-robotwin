@@ -46,4 +46,8 @@ def embedder(c, mode):
             raise RuntimeError("Original random watermark exclusion contract changed")
     else:
         raise ValueError(mode)
+    size = c.get("watermark_image_size", original.width)
+    if type(size) is not int or size <= 0:
+        raise ValueError("watermark_image_size must be a positive integer")
+    original.width = original.height = size
     return CheckedEmbedder(original)

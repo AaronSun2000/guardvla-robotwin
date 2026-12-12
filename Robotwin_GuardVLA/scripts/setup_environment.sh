@@ -7,6 +7,7 @@ RECIPE="$SCRIPT_DIR/environment"
 ENV_PREFIX="${HOME}/guardvla-robotwin/env"
 WORK_DIR="${HOME}/guardvla-robotwin/setup"
 EXPECTED_GPUS=8
+GPU_MODEL=A100
 RESUME=0
 DRY_RUN=0
 SKIP_RUNTIME=0
@@ -15,7 +16,8 @@ usage() {
 Usage: bash scripts/setup_environment.sh [options]
   --prefix PATH          Absolute NEW conda environment (default: ~/guardvla-robotwin/env)
   --work-dir PATH        Absolute NEW build/log directory (default: ~/guardvla-robotwin/setup)
-  --expected-gpus N      Visible A100 GPUs for verification (default: 8)
+  --expected-gpus N      Visible GPUs for verification (default: 8)
+  --gpu-model MODEL      A100 (default) or H200
   --resume              Resume only this installer's own matching directories
   --skip-runtime-checks  Install packages; explicitly leave GPU/render checks pending
   --dry-run             Print plan only; no downloads, installs or filesystem writes
@@ -30,12 +32,13 @@ EOF
 die() { echo "ERROR: $*" >&2; exit 1; }
 while (($#)); do
   case "$1" in
-    --prefix|--work-dir|--expected-gpus)
+    --prefix|--work-dir|--expected-gpus|--gpu-model)
       (($# >= 2)) || die "Missing value for $1"
       case "$1" in
         --prefix) ENV_PREFIX=$2 ;;
         --work-dir) WORK_DIR=$2 ;;
         --expected-gpus) EXPECTED_GPUS=$2 ;;
+        --gpu-model) GPU_MODEL=$2 ;;
       esac
       shift 2 ;;
     --resume) RESUME=1; shift ;;
@@ -46,12 +49,13 @@ while (($#)); do
   esac
 done
 [[ "$ENV_PREFIX" == /* && "$WORK_DIR" == /* ]] || die "Both paths must be absolute"
+[[ "$GPU_MODEL" == A100 || "$GPU_MODEL" == H200 ]] || die "--gpu-model must be A100 or H200"
 [[ "$EXPECTED_GPUS" =~ ^[1-9][0-9]*$ ]] || die "--expected-gpus must be positive"
 [[ "${MAX_JOBS:-4}" =~ ^[1-9][0-9]*$ ]] || die "MAX_JOBS must be positive"
 command -v python3 >/dev/null || die "python3 is needed for path validation"
 # -I prevents an active VLA PYTHONPATH/user site from influencing setup helpers.
 PATH_ASSIGNMENTS=$(python3 -I "$RECIPE/manage.py" paths --prefix "$ENV_PREFIX" --work-dir "$WORK_DIR" \
-  --package-root "$PACKAGE_ROOT" --resume "$RESUME")
+  --package-root "$PACKAGE_ROOT" --resume "$RESUME" --gpu-model "$GPU_MODEL")
 eval "$PATH_ASSIGNMENTS"
 if ((DRY_RUN)); then
   cat <<EOF
@@ -60,13 +64,14 @@ New environment: $ENV_PREFIX
 Build/log directory: $WORK_DIR
 Resume own installation: $RESUME
 Runtime checks skipped: $SKIP_RUNTIME
+GPU target: $GPU_MODEL (CUDA arch $TORCH_CUDA_ARCH_LIST)
 1. conda create --prefix [new path] python=3.10 + GCC/G++ 11 + CUDA toolkit 12.1.1
 2. Install PyTorch 2.4.1, torchvision 0.19.1, torchaudio 2.4.1 from official cu121 index
 3. Install pinned VLA + RoboTwin dependencies and commit-pinned Transformers/dlimp forks
 4. Build FlashAttention 2.6.3, PyTorch3D v0.7.9 and Curobo v0.7.6 against this PyTorch
 5. Apply fixed RoboTwin installer patches only inside the new environment, with backups
 6. Create a new pinned simulator checkout at $WORK_DIR/RoboTwin
-7. pip check; TF/BCH/fork checks; $EXPECTED_GPUS A100 GPUs; CUDA/FlashAttention/NCCL/SAPIEN checks
+7. pip check; TF/BCH/fork checks; $EXPECTED_GPUS $GPU_MODEL GPUs; CUDA/FlashAttention/NCCL/SAPIEN checks
 8. Save activation script, full package versions, source commits and verification reports
 EOF
   exit 0
@@ -79,7 +84,7 @@ command -v nvidia-smi >/dev/null || die "NVIDIA driver / nvidia-smi is required 
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
 # Paths/ownership have been checked before the first mutation.
 python3 -I "$RECIPE/manage.py" init --prefix "$ENV_PREFIX" --work-dir "$WORK_DIR" \
-  --package-root "$PACKAGE_ROOT" --resume "$RESUME"
+  --package-root "$PACKAGE_ROOT" --resume "$RESUME" --gpu-model "$GPU_MODEL"
 mkdir "$WORK_DIR/.install-lock" || die "Installer lock exists: $WORK_DIR/.install-lock (another install or interrupted job)"
 cleanup() { rmdir "$WORK_DIR/.install-lock" 2>/dev/null || true; }
 trap cleanup EXIT
@@ -100,7 +105,7 @@ unset CC CXX CFLAGS CXXFLAGS LDFLAGS CPATH LIBRARY_PATH CMAKE_PREFIX_PATH
 unset FLASH_ATTENTION_SKIP_CUDA_BUILD FLASH_ATTENTION_FORCE_CXX11_ABI
 unset PYTORCH3D_NO_EXTENSION PYTORCH3D_FORCE_NO_CUDA
 export MAX_JOBS="${MAX_JOBS:-4}" NVCC_THREADS="${NVCC_THREADS:-2}"
-export TORCH_CUDA_ARCH_LIST=8.0 USE_TF=0 USE_FLAX=0
+export TORCH_CUDA_ARCH_LIST USE_TF=0 USE_FLAX=0
 export TF_CPP_MIN_LOG_LEVEL=2 TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1 OMP_NUM_THREADS=1
 export TORCH_EXTENSIONS_DIR="$WORK_DIR/cache/torch_extensions"
 stage() {
@@ -166,8 +171,8 @@ stage simulator_source checkout_simulator
 "${PIP[@]}" check
 "${PIP[@]}" freeze --all > "$WORK_DIR/pip-freeze.txt"
 "$CONDA_COMMAND" list --prefix "$ENV_PREFIX" --explicit > "$WORK_DIR/conda-explicit.txt"
-"$PYTHON" -I "$RECIPE/manage.py" activation --prefix "$ENV_PREFIX" --work-dir "$WORK_DIR" --package-root "$PACKAGE_ROOT" --conda-exe "$CONDA_COMMAND"
-CHECK_ARGS=(--expected-gpus "$EXPECTED_GPUS" --output "$WORK_DIR/verification-$(date -u +%Y%m%dT%H%M%SZ)-$$.json")
+"$PYTHON" -I "$RECIPE/manage.py" activation --prefix "$ENV_PREFIX" --work-dir "$WORK_DIR" --package-root "$PACKAGE_ROOT" --conda-exe "$CONDA_COMMAND" --gpu-model "$GPU_MODEL"
+CHECK_ARGS=(--expected-gpus "$EXPECTED_GPUS" --gpu-model "$GPU_MODEL" --output "$WORK_DIR/verification-$(date -u +%Y%m%dT%H%M%SZ)-$$.json")
 if ((SKIP_RUNTIME)); then CHECK_ARGS+=(--skip-runtime-checks); fi
 "$PYTHON" -I "$RECIPE/verify_environment.py" "${CHECK_ARGS[@]}"
 echo "Installed from scratch: $ENV_PREFIX"
